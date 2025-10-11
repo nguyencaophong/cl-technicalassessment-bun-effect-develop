@@ -4,12 +4,22 @@ import type { Image } from "../schema/breed";
 import { MongoDBService } from "../infrastructure/mongodb";
 import { BATCH_SIZE, DEFAULT_LIMIT, DEFAULT_PAGE, ERROR_MESSAGES, calculateTotalPages, chunkArray } from "../common";
 
+// Breed filters interface
+export interface BreedFilters {
+	name?: string;
+	breed_group?: string;
+	origin?: string;
+	temperament?: string;
+	sort?: string;
+	order?: string;
+}
+
 export class BreedRepo extends E.Service<BreedRepo>()("BreedRepo", {
 	effect: E.gen(function* () {
 		const { db } = yield* MongoDBService;
 		const collection = db.collection<Breed>("breeds");
 
-		const getAllBreeds = (page = DEFAULT_PAGE, limit = DEFAULT_LIMIT) =>
+		const getAllBreeds = (page = DEFAULT_PAGE, limit = DEFAULT_LIMIT, filters: BreedFilters = {}) =>
 			E.gen(function* () {
 				if (page < 1) {
 					return yield* E.fail("Page must be greater than 0");
@@ -18,15 +28,40 @@ export class BreedRepo extends E.Service<BreedRepo>()("BreedRepo", {
 					return yield* E.fail("Limit must be between 1 and 100");
 				}
 
-				const total = yield* E.promise(() => collection.countDocuments());
+				// Build MongoDB query for filtering
+				const query: Record<string, unknown> = {};
+
+				if (filters.name) {
+					query.name = { $regex: filters.name, $options: "i" }; // Case-insensitive partial match
+				}
+				if (filters.breed_group) {
+					query.breed_group = { $regex: filters.breed_group, $options: "i" };
+				}
+				if (filters.origin) {
+					query.origin = { $regex: filters.origin, $options: "i" };
+				}
+				if (filters.temperament) {
+					query.temperament = { $regex: filters.temperament, $options: "i" };
+				}
+
+				// Build sort options
+				const sortField = filters.sort ?? "_id";
+				const sortOrder = filters.order === "desc" ? -1 : 1;
+				const sortOptions: Record<string, 1 | -1> = { [sortField]: sortOrder };
+
+				// Count total documents matching query
+				const total = yield* E.promise(() => collection.countDocuments(query));
 				const totalPages = calculateTotalPages(total, limit);
 
 				if (total > 0 && page > totalPages) {
 					return yield* E.fail(`Page ${page} exceeds total pages ${totalPages}`);
 				}
 
+				console.log(query, sortOptions);
 				const skip = (page - 1) * limit;
-				const breeds = yield* E.promise(() => collection.find({}).skip(skip).limit(limit).toArray());
+				const breeds = yield* E.promise(() =>
+					collection.find(query).sort(sortOptions).skip(skip).limit(limit).toArray()
+				);
 
 				return {
 					data: breeds.map(({ _id, ...breed }) => breed),
@@ -36,6 +71,7 @@ export class BreedRepo extends E.Service<BreedRepo>()("BreedRepo", {
 						total,
 						totalPages,
 					},
+					filters: Object.keys(filters).length > 0 ? filters : undefined,
 				};
 			});
 

@@ -7,9 +7,20 @@ export const breedIdParam = HttpApiSchema.param("id", S.NumberFromString);
 export const filenameParam = HttpApiSchema.param("filename", S.String);
 export const imageIdParam = HttpApiSchema.param("id", S.String);
 
+const SortOrderSchema = S.Literal("asc", "desc");
+const SortFieldSchema = S.Literal("id", "name", "breed_group");
+
 export const BreedsQuery = S.Struct({
 	page: S.NumberFromString.pipe(S.optionalWith({ default: () => DEFAULT_PAGE })),
 	limit: S.NumberFromString.pipe(S.optionalWith({ default: () => DEFAULT_LIMIT })),
+
+	name: S.optional(S.String),
+	breed_group: S.optional(S.String),
+	origin: S.optional(S.String),
+	temperament: S.optional(S.String),
+
+	sort: S.optional(SortFieldSchema),
+	order: S.optional(SortOrderSchema),
 });
 
 export const PaginatedBreeds = S.Struct({
@@ -20,6 +31,16 @@ export const PaginatedBreeds = S.Struct({
 		total: S.Number,
 		totalPages: S.Number,
 	}),
+	filters: S.optional(
+		S.Struct({
+			name: S.optional(S.String),
+			breed_group: S.optional(S.String),
+			origin: S.optional(S.String),
+			temperament: S.optional(S.String),
+			sort: S.optional(S.String),
+			order: S.optional(S.String),
+		})
+	),
 });
 
 export const ImportResponse = S.Struct({

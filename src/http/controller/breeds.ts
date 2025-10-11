@@ -11,7 +11,17 @@ export const breedsLive = HttpApiBuilder.group(dogApi, "Breeds", (handlers) =>
 		.handle(HANDLERS_ROUTES.BREEDS.LIST, ({ urlParams }) =>
 			E.gen(function* () {
 				const breedRepo = yield* BreedRepo;
-				return yield* breedRepo.getAllBreeds(urlParams.page, urlParams.limit);
+
+				const filters = {
+					name: urlParams.name,
+					breed_group: urlParams.breed_group,
+					origin: urlParams.origin,
+					temperament: urlParams.temperament,
+					sort: urlParams.sort,
+					order: urlParams.order,
+				};
+
+				return yield* breedRepo.getAllBreeds(urlParams.page, urlParams.limit, filters);
 			}).pipe(E.mapError((e) => String(e)))
 		)
 		.handle(HANDLERS_ROUTES.BREEDS.BY_ID, ({ path }) =>
