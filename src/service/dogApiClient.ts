@@ -1,6 +1,7 @@
 import { Effect as E } from "effect";
 import { DOG_API_KEY, DOG_API_URL } from "../infrastructure/config";
 import type { Breed } from "../schema/breed";
+import { ERROR_MESSAGES } from "../common";
 
 export class DogApiClient extends E.Service<DogApiClient>()("DogApiClient", {
 	effect: E.sync(() => {
@@ -17,7 +18,7 @@ export class DogApiClient extends E.Service<DogApiClient>()("DogApiClient", {
 				headers,
 			});
 			if (!response.ok) {
-				throw new Error(`Failed to fetch breeds from TheDogAPI: ${response.status} ${response.statusText}`);
+				throw new Error(`${ERROR_MESSAGES.FETCH_FAILED}: ${response.status} ${response.statusText}`);
 			}
 
 			const data: Breed[] = await response.json();
@@ -25,21 +26,28 @@ export class DogApiClient extends E.Service<DogApiClient>()("DogApiClient", {
 				(item: Breed): Breed => ({
 					id: item.id,
 					name: item.name,
-					breed_group: item.breed_group,
-					life_span: item.life_span,
-					temperament: item.temperament,
-					origin: item.origin,
-					bred_for: item.bred_for,
-					reference_image_id: item.reference_image_id,
+					breed_group: item.breed_group ?? "",
+					life_span: item.life_span ?? "",
+					temperament: item.temperament ?? "",
+					origin: item.origin ?? "",
+					bred_for: item.bred_for ?? "",
+					reference_image_id: item.reference_image_id ?? "",
 					weight: {
-						imperial: item.weight?.imperial,
-						metric: item.weight?.metric,
+						imperial: item.weight?.imperial ?? "",
+						metric: item.weight?.metric ?? "",
 					},
 					height: {
-						imperial: item.height?.imperial,
-						metric: item.height?.metric,
+						imperial: item.height?.imperial ?? "",
+						metric: item.height?.metric ?? "",
 					},
-					image: null,
+					image: item.image
+						? {
+								id: item.image.id,
+								width: item.image.width,
+								height: item.image.height,
+								url: new URL(item.image.url),
+							}
+						: null,
 				})
 			);
 		});
