@@ -1,0 +1,16 @@
+{
+  "name": "cl-technicalassessment-bun-effect",
+  "module": "src/index.ts",
+  "type": "module",
+  "devDependencies": {
+    "@types/bun": "latest"
+  },
+  "peerDependencies": {
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "@effect/language-service": "^0.44.0",
+    "@effect/platform": "^0.92.1",
+    "@effect/platform-bun": "^0.81.1"
+  }
+}
