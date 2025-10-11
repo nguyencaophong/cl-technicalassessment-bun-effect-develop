@@ -3,10 +3,11 @@ import { BunHttpServer } from "@effect/platform-bun";
 import { Layer } from "effect";
 
 import { breedsLive } from "./controller/breeds";
+import { imagesLive } from "./controller/images";
 import { dogApi } from "./definition";
 
 const serverLive = BunHttpServer.layer({ port: 3000 });
-const dogApiLive = HttpApiBuilder.api(dogApi).pipe(Layer.provide(breedsLive));
+const dogApiLive = HttpApiBuilder.api(dogApi).pipe(Layer.provide(breedsLive), Layer.provide(imagesLive));
 
 export const dogServerLive = HttpApiBuilder.serve().pipe(
 	// Add Swagger UI (auto-generated docs)

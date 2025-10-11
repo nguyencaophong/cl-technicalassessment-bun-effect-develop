@@ -10,10 +10,9 @@ export const Image = S.Struct({
 	id: S.String,
 	width: S.Int,
 	height: S.Int,
-	url: S.URL,
+	url: S.String,
 });
-type Image = S.Schema.Type<typeof Image>;
-
+export type Image = S.Schema.Type<typeof Image>;
 export const Breed = S.Struct({
 	weight: Unit,
 	height: Unit,

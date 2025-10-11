@@ -1,16 +1,18 @@
 import { HttpApi, HttpApiEndpoint, HttpApiGroup, HttpApiSchema } from "@effect/platform";
 import { Schema as S } from "effect";
-import { Breed } from "../schema/breed";
+import { Breed, Image } from "../schema/breed";
 import { DEFAULT_PAGE, DEFAULT_LIMIT, HANDLERS_ROUTES } from "../common";
 
-const breedIdParam = HttpApiSchema.param("id", S.NumberFromString);
+export const breedIdParam = HttpApiSchema.param("id", S.NumberFromString);
+export const filenameParam = HttpApiSchema.param("filename", S.String);
+export const imageIdParam = HttpApiSchema.param("id", S.String);
 
-const BreedsQuery = S.Struct({
+export const BreedsQuery = S.Struct({
 	page: S.NumberFromString.pipe(S.optionalWith({ default: () => DEFAULT_PAGE })),
 	limit: S.NumberFromString.pipe(S.optionalWith({ default: () => DEFAULT_LIMIT })),
 });
 
-const PaginatedBreeds = S.Struct({
+export const PaginatedBreeds = S.Struct({
 	data: S.Array(Breed),
 	pagination: S.Struct({
 		page: S.Number,
@@ -20,23 +22,49 @@ const PaginatedBreeds = S.Struct({
 	}),
 });
 
-const ImportResponse = S.Struct({
+export const ImportResponse = S.Struct({
 	deleted: S.Number,
 	imported: S.Number,
 	message: S.String,
 });
 
+const RandomImagesQuery = S.Struct({
+	limit: S.NumberFromString.pipe(S.optionalWith({ default: () => 20 })),
+});
+
 export const groupBreeds = HttpApiGroup.make("Breeds")
-	.add(HttpApiEndpoint.get(HANDLERS_ROUTES.BREEDS)`/breeds`.setUrlParams(BreedsQuery).addSuccess(PaginatedBreeds))
+	.add(HttpApiEndpoint.get(HANDLERS_ROUTES.BREEDS.LIST)`/breeds`.setUrlParams(BreedsQuery).addSuccess(PaginatedBreeds))
 	.add(
-		HttpApiEndpoint.get(HANDLERS_ROUTES.BREED_BY_ID)`/breeds/${breedIdParam}`.addSuccess(Breed).addError(S.String, {
+		HttpApiEndpoint.get(HANDLERS_ROUTES.BREEDS.BY_ID)`/breeds/${breedIdParam}`.addSuccess(Breed).addError(S.String, {
 			status: 404,
 		})
 	)
 	.add(
-		HttpApiEndpoint.post(HANDLERS_ROUTES.IMPORT_BREEDS)`/breeds/import`.addSuccess(ImportResponse).addError(S.String, {
+		HttpApiEndpoint.post(HANDLERS_ROUTES.BREEDS.IMPORT)`/breeds/import`.addSuccess(ImportResponse).addError(S.String, {
 			status: 500,
 		})
+	)
+	.add(
+		HttpApiEndpoint.post(HANDLERS_ROUTES.BREEDS.UPLOAD_IMAGE)`/breeds/${breedIdParam}/image`
+			.addSuccess(Image)
+			.addError(S.String, { status: 400 })
+	)
+	.add(
+		HttpApiEndpoint.del(HANDLERS_ROUTES.BREEDS.DELETE_IMAGE)`/breeds/${breedIdParam}/image`
+			.addSuccess(S.Void)
+			.addError(S.String, { status: 404 })
 	);
 
-export const dogApi = HttpApi.make("Dog Api").add(groupBreeds);
+export const groupImages = HttpApiGroup.make("Images")
+	.add(
+		HttpApiEndpoint.get(HANDLERS_ROUTES.IMAGES.BY_ID)`/images/${imageIdParam}`
+			.addSuccess(Image)
+			.addError(S.String, { status: 404 })
+	)
+	.add(
+		HttpApiEndpoint.get(HANDLERS_ROUTES.IMAGES.GET_RANDOM_IMAGES)`/images/random`
+			.setUrlParams(RandomImagesQuery)
+			.addSuccess(S.Array(Breed))
+	);
+
+export const dogApi = HttpApi.make("Dog Api").add(groupBreeds).add(groupImages);

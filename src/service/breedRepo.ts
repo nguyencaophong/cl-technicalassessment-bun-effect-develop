@@ -1,5 +1,6 @@
 import { Effect as E } from "effect";
 import type { Breed } from "../schema/breed";
+import type { Image } from "../schema/breed";
 import { MongoDBService } from "../infrastructure/mongodb";
 import { BATCH_SIZE, DEFAULT_LIMIT, DEFAULT_PAGE, ERROR_MESSAGES, calculateTotalPages, chunkArray } from "../common";
 
@@ -61,10 +62,50 @@ export class BreedRepo extends E.Service<BreedRepo>()("BreedRepo", {
 				};
 			});
 
+		const attachImage = (breedId: number, imageData: Image) =>
+			E.gen(function* () {
+				console.log(imageData);
+				const result = yield* E.promise(() => collection.updateOne({ id: breedId }, { $set: { image: imageData } }));
+
+				if (result.matchedCount === 0) {
+					return yield* E.fail(ERROR_MESSAGES.BREED_NOT_FOUND(breedId));
+				}
+
+				return imageData;
+			});
+
+		const getImageById = (imageId: string) =>
+			E.gen(function* () {
+				const result = yield* E.promise(() => collection.findOne({ "image.id": imageId }));
+				return result?.image;
+			});
+
+		const deleteImageFromBreed = (breedId: number) =>
+			E.gen(function* () {
+				const result = yield* E.promise(() => collection.updateOne({ id: breedId }, { $set: { image: null } }));
+
+				if (result.matchedCount === 0) {
+					return yield* E.fail(ERROR_MESSAGES.BREED_NOT_FOUND(breedId));
+				}
+			});
+
+		const getRandomImages = (limit = 20) =>
+			E.promise(async () => {
+				const breeds = await collection
+					.aggregate([{ $match: { image: { $ne: null } } }, { $sample: { size: limit } }])
+					.toArray();
+
+				return breeds.map(({ _id, ...breed }) => breed);
+			});
+
 		return {
 			getAllBreeds,
 			getBreedById,
 			importBreeds,
+			attachImage,
+			deleteImageFromBreed,
+			getRandomImages,
+			getImageById,
 		};
 	}),
 }) {}

@@ -1,6 +1,7 @@
 import { Layer } from "effect";
 import { BreedRepo } from "./service/breedRepo";
 import { DogApiClient } from "./service/dogApiClient";
+import { ImageRepo } from "./service/imageRepo";
 import { dogServerLive } from "./http";
 import { MongoDBServiceLive } from "./infrastructure/mongodb";
 
@@ -16,6 +17,6 @@ import { MongoDBServiceLive } from "./infrastructure/mongodb";
 
 const l0Layer = Layer.mergeAll(MongoDBServiceLive);
 
-const l1Layer = Layer.mergeAll(BreedRepo.Default, DogApiClient.Default);
+const l1Layer = Layer.mergeAll(BreedRepo.Default, DogApiClient.Default, ImageRepo.Default);
 
 export const app = dogServerLive.pipe(Layer.provide(l1Layer), Layer.provide(l0Layer));
