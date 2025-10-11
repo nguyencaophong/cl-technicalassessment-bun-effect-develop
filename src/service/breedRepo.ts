@@ -94,8 +94,7 @@ export class BreedRepo extends E.Service<BreedRepo>()("BreedRepo", {
 				const breeds = await collection
 					.aggregate([{ $match: { image: { $ne: null } } }, { $sample: { size: limit } }])
 					.toArray();
-
-				return breeds.map(({ _id, ...breed }) => breed);
+				return breeds.map((breed) => breed.image).filter((img): img is Image => img !== null);
 			});
 
 		return {

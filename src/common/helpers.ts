@@ -18,3 +18,16 @@ export const toSnakeCase = (str: string): string => {
 		.replace(/_+/g, "_")
 		.replace(/^_|_$/g, "");
 };
+
+export const getMimeType = (filename: string): string => {
+	const ext = filename.substring(filename.lastIndexOf(".")).toLowerCase();
+	const mimeTypes: Record<string, string> = {
+		".jpg": "image/jpeg",
+		".jpeg": "image/jpeg",
+		".png": "image/png",
+		".gif": "image/gif",
+		".webp": "image/webp",
+		".svg": "image/svg+xml",
+	};
+	return mimeTypes[ext] || "application/octet-stream";
+};

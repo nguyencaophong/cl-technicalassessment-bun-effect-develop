@@ -68,7 +68,7 @@ export const groupImages = HttpApiGroup.make("Images")
 	.add(
 		HttpApiEndpoint.get(HANDLERS_ROUTES.IMAGES.GET_RANDOM_IMAGES)`/images/random`
 			.setUrlParams(RandomImagesQuery)
-			.addSuccess(S.Array(Breed))
+			.addSuccess(S.Array(Image))
 	);
 
 export const dogApi = HttpApi.make("Dog Api").add(groupBreeds).add(groupImages);
