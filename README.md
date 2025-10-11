@@ -21,8 +21,8 @@ REST API for managing dog breeds with image upload capabilities. Built using Eff
 
 ```bash
 # Clone repository
-git clone <repository-url>
-cd CL-TechnicalAssessment-Bun-Effect-develop
+git clone git@github.com:nguyencaophong/cl-technicalassessment-bun-effect-develop.git
+cd cl-technicalassessment-bun-effect-develop
 
 # Install dependencies
 bun install
@@ -30,6 +30,26 @@ bun install
 # Setup git hooks (optional)
 bun run prepare
 ```
+
+## Configuration
+
+### Environment Variables
+
+Create `.env` file:
+
+```env
+MONGO_URL=mongodb://localhost:27017
+DB_NAME=dogs_db
+DOG_API_KEY=your_key_here
+```
+
+Add API key to `.env`:
+```env
+DOG_API_KEY=your_key_here
+```
+
+Get free key from: https://thedogapi.com/
+
 
 ### Option 1: Using Docker (Recommended)
 
@@ -129,54 +149,6 @@ Benefits:
 - Composable and testable
 - Automatic resource cleanup
 
-## Configuration
-
-### Environment Variables
-
-Create `.env` file:
-
-```env
-MONGO_URL=mongodb://localhost:27017
-DB_NAME=dogs_db
-DOG_API_KEY=your_key_here
-```
-
-## Edge Cases Handled
-
-- Duplicate image upload (replaces old image)
-- Invalid pagination (returns error with message)
-- Concurrent uploads (atomic operations)
-- Empty database (warning logs)
-- File size validation
-- File type validation
-
-## Troubleshooting
-
-### MongoDB connection failed
-
-```bash
-# Check MongoDB status
-mongosh --eval "db.adminCommand('ping')"
-
-# Or start with Docker
-docker-compose up -d
-```
-
-### Port 3000 already in use
-
-```bash
-# Kill process on port 3000
-lsof -ti:3000 | xargs kill -9
-```
-
-### Import fails with 403
-
-Add API key to `.env`:
-```env
-DOG_API_KEY=your_key_here
-```
-
-Get free key from: https://thedogapi.com/
 
 ## Features
 
