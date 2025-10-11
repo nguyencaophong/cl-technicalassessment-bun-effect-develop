@@ -65,7 +65,7 @@ export const breedsLive = HttpApiBuilder.group(dogApi, "Breeds", (handlers) =>
 				const savedFilename = yield* imageRepo.saveImage(sanitizedName, fileBuffer, extension);
 
 				const imageData = {
-					id: savedFilename,
+					id: breed.reference_image_id,
 					width: 0,
 					height: 0,
 					url: `http://localhost:3000/images/${savedFilename}`,
@@ -86,20 +86,6 @@ export const breedsLive = HttpApiBuilder.group(dogApi, "Breeds", (handlers) =>
 				}
 
 				yield* breedRepo.deleteImageFromBreed(path.id);
-			}).pipe(E.mapError((e) => String(e)))
-		)
-		.handle(HANDLERS_ROUTES.BREEDS.GET_IMAGE, ({ path }) =>
-			E.gen(function* () {
-				const breedRepo = yield* BreedRepo;
-				const breed = yield* breedRepo.getBreedById(path.id);
-				if (!breed) {
-					return yield* E.fail(ERROR_MESSAGES.BREED_NOT_FOUND);
-				}
-				if (!breed.image) {
-					return yield* E.fail(ERROR_MESSAGES.IMAGE_NOT_FOUND);
-				}
-
-				return breed.image;
 			}).pipe(E.mapError((e) => String(e)))
 		)
 );

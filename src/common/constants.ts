@@ -36,9 +36,9 @@ export const HANDLERS_ROUTES = {
 		IMPORT: "import-breeds",
 		UPLOAD_IMAGE: "upload-image",
 		DELETE_IMAGE: "delete-image",
-		GET_IMAGE: "image-by-id",
 	},
 	IMAGES: {
+		BY_ID: "single-image",
 		SERVE_STATIC: "serve-static-image",
 		GET_RANDOM_IMAGES: "get-random-images",
 	},

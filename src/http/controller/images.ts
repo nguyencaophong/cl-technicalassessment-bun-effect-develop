@@ -3,7 +3,7 @@ import { Effect as E } from "effect";
 import { dogApi } from "../definition";
 import { BreedRepo } from "../../service/breedRepo";
 import { ImageRepo } from "../../service/imageRepo";
-import { HANDLERS_ROUTES, getMimeType } from "../../common";
+import { ERROR_MESSAGES, HANDLERS_ROUTES, getMimeType } from "../../common";
 
 export const imagesLive = HttpApiBuilder.group(dogApi, "Images", (handlers) =>
 	handlers
@@ -30,5 +30,15 @@ export const imagesLive = HttpApiBuilder.group(dogApi, "Images", (handlers) =>
 				const breedRepo = yield* BreedRepo;
 				return yield* breedRepo.getRandomImages(urlParams.limit);
 			})
+		)
+		.handle(HANDLERS_ROUTES.IMAGES.BY_ID, ({ path }) =>
+			E.gen(function* () {
+				const breedRepo = yield* BreedRepo;
+				const image = yield* breedRepo.getImageById(path.id);
+				if (!image) {
+					return yield* E.fail(ERROR_MESSAGES.BREED_NOT_FOUND);
+				}
+				return image;
+			}).pipe(E.mapError((e) => String(e)))
 		)
 );

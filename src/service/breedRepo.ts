@@ -89,7 +89,7 @@ export class BreedRepo extends E.Service<BreedRepo>()("BreedRepo", {
 				}
 			});
 
-		const getRandomImages = (limit = 20) =>
+		const getRandomImages = (limit = BATCH_SIZE) =>
 			E.promise(async () => {
 				const breeds = await collection
 					.aggregate([{ $match: { image: { $ne: null } } }, { $sample: { size: limit } }])
