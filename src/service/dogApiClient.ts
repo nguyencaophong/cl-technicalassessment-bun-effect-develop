@@ -45,7 +45,7 @@ export class DogApiClient extends E.Service<DogApiClient>()("DogApiClient", {
 								id: item.image.id,
 								width: item.image.width,
 								height: item.image.height,
-								url: new URL(item.image.url),
+								url: item.image.url,
 							}
 						: null,
 				})
