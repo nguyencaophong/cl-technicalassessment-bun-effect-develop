@@ -4,12 +4,10 @@ services:
     image: mongo:8
     container_name: dogs-api
     restart: unless-stopped
-    command: ["mongod", "--bind_ip_all", "--replSet", "rs0"]
     volumes:
-      - dogs-api-data:/data/db
-      - ./infra/mongo/init-replica.js:/docker-entrypoint-initdb.d/init-replica.js
+      - ./dogs-api-data:/data/db
     ports:
-      - "27017:27017"
+      - "27018:27017"
     networks:
       - content-network
     healthcheck:
