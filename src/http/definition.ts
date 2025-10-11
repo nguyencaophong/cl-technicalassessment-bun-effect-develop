@@ -33,7 +33,12 @@ const RandomImagesQuery = S.Struct({
 });
 
 export const groupBreeds = HttpApiGroup.make("Breeds")
-	.add(HttpApiEndpoint.get(HANDLERS_ROUTES.BREEDS.LIST)`/breeds`.setUrlParams(BreedsQuery).addSuccess(PaginatedBreeds))
+	.add(
+		HttpApiEndpoint.get(HANDLERS_ROUTES.BREEDS.LIST)`/breeds`
+			.setUrlParams(BreedsQuery)
+			.addSuccess(PaginatedBreeds)
+			.addError(S.String, { status: 400 })
+	)
 	.add(
 		HttpApiEndpoint.get(HANDLERS_ROUTES.BREEDS.BY_ID)`/breeds/${breedIdParam}`.addSuccess(Breed).addError(S.String, {
 			status: 404,
@@ -57,7 +62,7 @@ export const groupBreeds = HttpApiGroup.make("Breeds")
 
 export const groupImages = HttpApiGroup.make("Images")
 	.add(
-		HttpApiEndpoint.get(HANDLERS_ROUTES.IMAGES.BY_ID)`/breeds/${imageIdParam}/image`
+		HttpApiEndpoint.get(HANDLERS_ROUTES.IMAGES.BY_ID)`/images/${imageIdParam}/get-by-id`
 			.addSuccess(Image)
 			.addError(S.String, { status: 404 })
 	)

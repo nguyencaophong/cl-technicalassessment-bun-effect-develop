@@ -12,7 +12,7 @@ export const breedsLive = HttpApiBuilder.group(dogApi, "Breeds", (handlers) =>
 			E.gen(function* () {
 				const breedRepo = yield* BreedRepo;
 				return yield* breedRepo.getAllBreeds(urlParams.page, urlParams.limit);
-			})
+			}).pipe(E.mapError((e) => String(e)))
 		)
 		.handle(HANDLERS_ROUTES.BREEDS.BY_ID, ({ path }) =>
 			E.gen(function* () {
@@ -58,6 +58,12 @@ export const breedsLive = HttpApiBuilder.group(dogApi, "Breeds", (handlers) =>
 				const breed = yield* breedRepo.getBreedById(path.id);
 				if (!breed) {
 					return yield* E.fail(ERROR_MESSAGES.BREED_NOT_FOUND(path.id));
+				}
+
+				if (breed.image) {
+					yield* imageRepo
+						.deleteImage(breed.image.id)
+						.pipe(E.catchAll(() => E.logWarning(`Old image ${breed.image?.id} not found or already deleted`)));
 				}
 
 				const sanitizedName = toSnakeCase(nameFile);

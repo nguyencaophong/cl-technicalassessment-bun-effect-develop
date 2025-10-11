@@ -10,10 +10,23 @@ export class BreedRepo extends E.Service<BreedRepo>()("BreedRepo", {
 		const collection = db.collection<Breed>("breeds");
 
 		const getAllBreeds = (page = DEFAULT_PAGE, limit = DEFAULT_LIMIT) =>
-			E.promise(async () => {
+			E.gen(function* () {
+				if (page < 1) {
+					return yield* E.fail("Page must be greater than 0");
+				}
+				if (limit < 1 || limit > 100) {
+					return yield* E.fail("Limit must be between 1 and 100");
+				}
+
+				const total = yield* E.promise(() => collection.countDocuments());
+				const totalPages = calculateTotalPages(total, limit);
+
+				if (total > 0 && page > totalPages) {
+					return yield* E.fail(`Page ${page} exceeds total pages ${totalPages}`);
+				}
+
 				const skip = (page - 1) * limit;
-				const total = await collection.countDocuments();
-				const breeds = await collection.find({}).skip(skip).limit(limit).toArray();
+				const breeds = yield* E.promise(() => collection.find({}).skip(skip).limit(limit).toArray());
 
 				return {
 					data: breeds.map(({ _id, ...breed }) => breed),
@@ -21,7 +34,7 @@ export class BreedRepo extends E.Service<BreedRepo>()("BreedRepo", {
 						page,
 						limit,
 						total,
-						totalPages: calculateTotalPages(total, limit),
+						totalPages,
 					},
 				};
 			});
@@ -64,13 +77,13 @@ export class BreedRepo extends E.Service<BreedRepo>()("BreedRepo", {
 
 		const attachImage = (breedId: number, imageData: Image) =>
 			E.gen(function* () {
-				console.log(imageData);
-				const result = yield* E.promise(() => collection.updateOne({ id: breedId }, { $set: { image: imageData } }));
+				const result = yield* E.promise(() =>
+					collection.findOneAndUpdate({ id: breedId }, { $set: { image: imageData } }, { returnDocument: "after" })
+				);
 
-				if (result.matchedCount === 0) {
+				if (!result) {
 					return yield* E.fail(ERROR_MESSAGES.BREED_NOT_FOUND(breedId));
 				}
-
 				return imageData;
 			});
 
