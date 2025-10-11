@@ -1,6 +1,8 @@
 import { Layer } from "effect";
 import { BreedRepo } from "./service/breedRepo";
+import { DogApiClient } from "./service/dogApiClient";
 import { dogServerLive } from "./http";
+import { MongoDBServiceLive } from "./infrastructure/mongodb";
 
 // Effect Layers might have other layers as dependencies
 // To make it work, these layers need to provided in the right order
@@ -12,15 +14,8 @@ import { dogServerLive } from "./http";
 // This is to ensure that all layers are provided in the right order
 // and that all layers are provided
 
-// uncomment this to add your db layer. Will error if no Layers are provided
-// const l0Layer = Layer.mergeAll(
-// 	// Database layer here
-// );
+const l0Layer = Layer.mergeAll(MongoDBServiceLive);
 
-const l1Layer = Layer.mergeAll(BreedRepo.Default);
+const l1Layer = Layer.mergeAll(BreedRepo.Default, DogApiClient.Default);
 
-// here we provicde the layers in reverse order (l2, l1, l0)
-export const app = dogServerLive.pipe(
-	Layer.provide(l1Layer)
-	// Layer.provide(l0Layer),
-);
+export const app = dogServerLive.pipe(Layer.provide(l1Layer), Layer.provide(l0Layer));

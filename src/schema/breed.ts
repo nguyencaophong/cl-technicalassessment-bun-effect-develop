@@ -25,6 +25,6 @@ export const Breed = S.Struct({
 	temperament: S.String,
 	origin: S.String,
 	reference_image_id: S.String,
-	image: Image,
+	image: S.NullOr(Image),
 });
 export type Breed = S.Schema.Type<typeof Breed>;

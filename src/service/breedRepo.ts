@@ -1,58 +1,68 @@
 import { Effect as E } from "effect";
 import type { Breed } from "../schema/breed";
-
-// Dummy Data, implement a DB Service and then use your DB
-const dummyData: Breed[] = [
-	{
-		id: 1,
-		name: "Affenpinscher",
-		breed_group: "Toy",
-		life_span: "10 - 12 years",
-		temperament:
-			"Stubborn, Curious, Playful, Adventurous, Active, Fun-loving",
-		origin: "Germany, France",
-		weight: {
-			imperial: "6 - 13",
-			metric: "3 - 6",
-		},
-		height: {
-			imperial: "9 - 11",
-			metric: "23 - 28",
-		},
-		bred_for: "Small rodent hunting, lapdog",
-		image: {
-			id: "BJa4kxc4X",
-			width: 1600,
-			height: 1199,
-			url: new URL("https://cdn2.thedogapi.com/images/BJa4kxc4X.jpg"),
-		},
-		reference_image_id: "BJa4kxc4X",
-	},
-];
+import { MongoDBService } from "../infrastructure/mongodb";
 
 export class BreedRepo extends E.Service<BreedRepo>()("BreedRepo", {
 	effect: E.gen(function* () {
-		// yield db service here
-		// const db = yield* DatabaseService;
+		const { db } = yield* MongoDBService;
+		const collection = db.collection<Breed>("breeds");
 
-		const getAllBreeds = E.gen(function* () {
-			// query db here
-
-			// Dummy data, fix me
-			return dummyData;
+		const getAllBreeds = E.promise(async () => {
+			const breeds = await collection.find({}).toArray();
+			return breeds.map(({ _id, ...breed }) => breed);
 		});
 
 		const getBreedById = (id: number) =>
 			E.gen(function* () {
-				// Connect to database here
+				const doc = yield* E.promise(() => collection.findOne({ id }));
 
-				// Dummy data, fix me
-				return dummyData[0];
+				if (!doc) {
+					return yield* E.fail(`Breed with id ${id} not found`);
+				}
+
+				const { _id, ...breed } = doc;
+				return breed;
+			});
+
+		const createBreed = (breed: Breed) =>
+			E.gen(function* () {
+				yield* E.promise(() => collection.insertOne(breed as any));
+				yield* E.logInfo(`Created breed: ${breed.name}`);
+				return breed;
+			});
+
+		const importBreeds = (breeds: Breed[], batchSize = 20) =>
+			E.gen(function* () {
+				const deleteResult = yield* E.promise(() => collection.deleteMany({}));
+				yield* E.logInfo(`Deleted ${deleteResult.deletedCount} existing breeds`);
+
+				if (breeds.length === 0) {
+					return { deleted: deleteResult.deletedCount, imported: 0 };
+				}
+
+				const batches = [];
+				for (let i = 0; i < breeds.length; i += batchSize) {
+					batches.push(breeds.slice(i, i + batchSize));
+				}
+
+				let totalImported = 0;
+				for (const batch of batches) {
+					yield* E.promise(() => collection.insertMany(batch as any));
+					totalImported += batch.length;
+					yield* E.logInfo(`Batch imported: ${totalImported}/${breeds.length}`);
+				}
+
+				return {
+					deleted: deleteResult.deletedCount,
+					imported: totalImported,
+				};
 			});
 
 		return {
 			getAllBreeds,
 			getBreedById,
+			createBreed,
+			importBreeds,
 		};
 	}),
 }) {}
