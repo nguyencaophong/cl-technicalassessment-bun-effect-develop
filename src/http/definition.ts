@@ -5,7 +5,6 @@ import { DEFAULT_PAGE, DEFAULT_LIMIT, HANDLERS_ROUTES } from "../common";
 
 export const breedIdParam = HttpApiSchema.param("id", S.NumberFromString);
 export const filenameParam = HttpApiSchema.param("filename", S.String);
-export const imageIdParam = HttpApiSchema.param("id", S.String);
 
 export const BreedsQuery = S.Struct({
 	page: S.NumberFromString.pipe(S.optionalWith({ default: () => DEFAULT_PAGE })),
@@ -53,12 +52,17 @@ export const groupBreeds = HttpApiGroup.make("Breeds")
 		HttpApiEndpoint.del(HANDLERS_ROUTES.BREEDS.DELETE_IMAGE)`/breeds/${breedIdParam}/image`
 			.addSuccess(S.Void)
 			.addError(S.String, { status: 404 })
+	)
+	.add(
+		HttpApiEndpoint.get(HANDLERS_ROUTES.BREEDS.GET_IMAGE)`/breeds/${breedIdParam}/image`
+			.addSuccess(Image)
+			.addError(S.String, { status: 404 })
 	);
 
 export const groupImages = HttpApiGroup.make("Images")
 	.add(
-		HttpApiEndpoint.get(HANDLERS_ROUTES.IMAGES.BY_ID)`/images/${imageIdParam}`
-			.addSuccess(Image)
+		HttpApiEndpoint.get(HANDLERS_ROUTES.IMAGES.SERVE_STATIC)`/images/${filenameParam}`
+			.addSuccess(S.Uint8Array)
 			.addError(S.String, { status: 404 })
 	)
 	.add(

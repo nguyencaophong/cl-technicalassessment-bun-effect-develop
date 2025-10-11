@@ -4,7 +4,7 @@ import { ERROR_MESSAGES } from "../common";
 
 export class ImageRepo extends E.Service<ImageRepo>()("ImageRepo", {
 	effect: E.sync(() => {
-		const saveImage = (breedId: number, fileData: Buffer, extension: string) =>
+		const saveImage = (breedId: string, fileData: Buffer, extension: string) =>
 			E.promise(async () => {
 				const filename = `${breedId}${extension}`;
 				await FileStorage.saveFile(filename, fileData);

@@ -25,6 +25,8 @@ export const ERROR_MESSAGES = {
 	IMAGE_NOT_FOUND: "Image not found",
 	INVALID_FILE_TYPE: "Invalid file type. Only JPG, PNG, WEBP allowed",
 	FILE_TOO_LARGE: "File too large. Max 5MB",
+	NO_FILE_UPLOADED: "No file uploaded",
+	INVALID_FILE_UPLOAD: "Invalid file upload",
 } as const;
 
 export const HANDLERS_ROUTES = {
@@ -34,9 +36,10 @@ export const HANDLERS_ROUTES = {
 		IMPORT: "import-breeds",
 		UPLOAD_IMAGE: "upload-image",
 		DELETE_IMAGE: "delete-image",
+		GET_IMAGE: "image-by-id",
 	},
 	IMAGES: {
-		BY_ID: "single-image",
+		SERVE_STATIC: "serve-static-image",
 		GET_RANDOM_IMAGES: "get-random-images",
 	},
 } as const;

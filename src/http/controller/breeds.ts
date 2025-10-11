@@ -4,7 +4,7 @@ import { dogApi } from "../definition";
 import { BreedRepo } from "../../service/breedRepo";
 import { DogApiClient } from "../../service/dogApiClient";
 import { ImageRepo } from "../../service/imageRepo";
-import { HANDLERS_ROUTES, ERROR_MESSAGES, ALLOWED_EXTENSIONS } from "../../common";
+import { HANDLERS_ROUTES, ERROR_MESSAGES, ALLOWED_EXTENSIONS, toSnakeCase } from "../../common";
 
 export const breedsLive = HttpApiBuilder.group(dogApi, "Breeds", (handlers) =>
 	handlers
@@ -42,14 +42,15 @@ export const breedsLive = HttpApiBuilder.group(dogApi, "Breeds", (handlers) =>
 				const files = persisted.file;
 				const file = files[0];
 				if (!file) {
-					return yield* E.fail("No file uploaded");
+					return yield* E.fail(ERROR_MESSAGES.NO_FILE_UPLOADED);
 				}
 				if (typeof file === "string" || !("path" in file)) {
-					return yield* E.fail("Invalid file upload");
+					return yield* E.fail(ERROR_MESSAGES.INVALID_FILE_UPLOAD);
 				}
 
-				const filename = file.name;
-				const extension = filename.substring(filename.lastIndexOf("."));
+				const originalFilename = file.name;
+				const extension = originalFilename.substring(originalFilename.lastIndexOf("."));
+				const nameFile = originalFilename.substring(0, originalFilename.lastIndexOf("."));
 				if (!ALLOWED_EXTENSIONS.includes(extension.toLowerCase())) {
 					return yield* E.fail(ERROR_MESSAGES.INVALID_FILE_TYPE);
 				}
@@ -59,14 +60,15 @@ export const breedsLive = HttpApiBuilder.group(dogApi, "Breeds", (handlers) =>
 					return yield* E.fail(ERROR_MESSAGES.BREED_NOT_FOUND(path.id));
 				}
 
+				const sanitizedName = toSnakeCase(nameFile);
 				const fileBuffer = yield* E.promise(() => import("fs").then((fs) => fs.promises.readFile(file.path)));
-				const savedFilename = yield* imageRepo.saveImage(path.id, fileBuffer, extension);
+				const savedFilename = yield* imageRepo.saveImage(sanitizedName, fileBuffer, extension);
 
 				const imageData = {
 					id: savedFilename,
 					width: 0,
 					height: 0,
-					url: new URL(`http://localhost:3000/breeds/${path.id}/image`).href,
+					url: `http://localhost:3000/images/${savedFilename}`,
 				};
 				yield* breedRepo.attachImage(path.id, imageData);
 				return imageData;
@@ -84,6 +86,20 @@ export const breedsLive = HttpApiBuilder.group(dogApi, "Breeds", (handlers) =>
 				}
 
 				yield* breedRepo.deleteImageFromBreed(path.id);
+			}).pipe(E.mapError((e) => String(e)))
+		)
+		.handle(HANDLERS_ROUTES.BREEDS.GET_IMAGE, ({ path }) =>
+			E.gen(function* () {
+				const breedRepo = yield* BreedRepo;
+				const breed = yield* breedRepo.getBreedById(path.id);
+				if (!breed) {
+					return yield* E.fail(ERROR_MESSAGES.BREED_NOT_FOUND);
+				}
+				if (!breed.image) {
+					return yield* E.fail(ERROR_MESSAGES.IMAGE_NOT_FOUND);
+				}
+
+				return breed.image;
 			}).pipe(E.mapError((e) => String(e)))
 		)
 );
