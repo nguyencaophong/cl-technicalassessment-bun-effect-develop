@@ -2,8 +2,26 @@
   "name": "cl-technicalassessment-bun-effect",
   "module": "src/index.ts",
   "type": "module",
+  "scripts": {
+    "dev": "bun run src/index.ts",
+    "seed": "bun run scripts/seed.ts",
+    "lint": "eslint . --ext .ts",
+    "lint:fix": "eslint . --ext .ts --fix",
+    "format": "prettier --write \"src/**/*.ts\" \"scripts/**/*.ts\"",
+    "format:check": "prettier --check \"src/**/*.ts\" \"scripts/**/*.ts\"",
+    "type-check": "tsc --noEmit",
+    "prepare": "husky install"
+  },
   "devDependencies": {
-    "@types/bun": "latest"
+    "@types/bun": "latest",
+    "@typescript-eslint/eslint-plugin": "^6.21.0",
+    "@typescript-eslint/parser": "^6.21.0",
+    "eslint": "^8.56.0",
+    "eslint-config-prettier": "^9.1.0",
+    "eslint-plugin-prettier": "^5.1.3",
+    "husky": "^8.0.3",
+    "lint-staged": "^15.2.0",
+    "prettier": "^3.2.4"
   },
   "peerDependencies": {
     "typescript": "^5.0.0"
@@ -11,6 +29,14 @@
   "dependencies": {
     "@effect/language-service": "^0.44.0",
     "@effect/platform": "^0.92.1",
-    "@effect/platform-bun": "^0.81.1"
+    "@effect/platform-bun": "^0.81.1",
+    "effect": "^3.18.4",
+    "mongodb": "^6.10.0"
+  },
+  "lint-staged": {
+    "*.ts": [
+      "eslint --fix",
+      "prettier --write"
+    ]
   }
 }

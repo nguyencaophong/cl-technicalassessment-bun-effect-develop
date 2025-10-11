@@ -1,0 +1,9 @@
+node_modules
+dist
+build
+coverage
+*.lock
+bun.lock
+yarn.lock
+package-lock.json
+
