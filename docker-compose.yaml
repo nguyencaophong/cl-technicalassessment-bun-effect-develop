@@ -1,0 +1,25 @@
+version: '3.8'
+services:
+  dogs-api:
+    image: mongo:8
+    container_name: dogs-api
+    restart: unless-stopped
+    command: ["mongod", "--bind_ip_all", "--replSet", "rs0"]
+    volumes:
+      - dogs-api-data:/data/db
+      - ./infra/mongo/init-replica.js:/docker-entrypoint-initdb.d/init-replica.js
+    ports:
+      - "27017:27017"
+    networks:
+      - content-network
+    healthcheck:
+      test: ["CMD", "mongosh", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+networks:
+  content-network:
+    name: ct-nw
+
+volumes:
+  dogs-api-data:
