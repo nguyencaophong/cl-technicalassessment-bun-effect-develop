@@ -54,44 +54,15 @@ const RandomImagesQuery = S.Struct({
 });
 
 export const groupBreeds = HttpApiGroup.make("Breeds")
-	.add(
-		HttpApiEndpoint.get(HANDLERS_ROUTES.BREEDS.LIST)`/breeds`
-			.setUrlParams(BreedsQuery)
-			.addSuccess(PaginatedBreeds)
-			.addError(S.String, { status: 400 })
-	)
-	.add(
-		HttpApiEndpoint.get(HANDLERS_ROUTES.BREEDS.BY_ID)`/breeds/${breedIdParam}`.addSuccess(Breed).addError(S.String, {
-			status: 404,
-		})
-	)
-	.add(
-		HttpApiEndpoint.post(HANDLERS_ROUTES.BREEDS.IMPORT)`/breeds/import`.addSuccess(ImportResponse).addError(S.String, {
-			status: 500,
-		})
-	)
-	.add(
-		HttpApiEndpoint.post(HANDLERS_ROUTES.BREEDS.UPLOAD_IMAGE)`/breeds/${breedIdParam}/image`
-			.addSuccess(Image)
-			.addError(S.String, { status: 400 })
-	)
-	.add(
-		HttpApiEndpoint.del(HANDLERS_ROUTES.BREEDS.DELETE_IMAGE)`/breeds/${breedIdParam}/image`
-			.addSuccess(S.Void)
-			.addError(S.String, { status: 404 })
-	);
+	.add(HttpApiEndpoint.get(HANDLERS_ROUTES.BREEDS.LIST)`/breeds`.setUrlParams(BreedsQuery).addSuccess(PaginatedBreeds))
+	.add(HttpApiEndpoint.get(HANDLERS_ROUTES.BREEDS.BY_ID)`/breeds/${breedIdParam}`.addSuccess(Breed))
+	.add(HttpApiEndpoint.post(HANDLERS_ROUTES.BREEDS.IMPORT)`/breeds/import`.addSuccess(ImportResponse))
+	.add(HttpApiEndpoint.post(HANDLERS_ROUTES.BREEDS.UPLOAD_IMAGE)`/breeds/${breedIdParam}/image`.addSuccess(Image))
+	.add(HttpApiEndpoint.del(HANDLERS_ROUTES.BREEDS.DELETE_IMAGE)`/breeds/${breedIdParam}/image`.addSuccess(S.Void));
 
 export const groupImages = HttpApiGroup.make("Images")
-	.add(
-		HttpApiEndpoint.get(HANDLERS_ROUTES.IMAGES.BY_ID)`/images/${imageIdParam}/get-by-id`
-			.addSuccess(Image)
-			.addError(S.String, { status: 404 })
-	)
-	.add(
-		HttpApiEndpoint.get(HANDLERS_ROUTES.IMAGES.SERVE_STATIC)`/images/${filenameParam}`
-			.addSuccess(S.Uint8Array)
-			.addError(S.String, { status: 404 })
-	)
+	.add(HttpApiEndpoint.get(HANDLERS_ROUTES.IMAGES.BY_ID)`/images/${imageIdParam}/get-by-id`.addSuccess(Image))
+	.add(HttpApiEndpoint.get(HANDLERS_ROUTES.IMAGES.SERVE_STATIC)`/images/${filenameParam}`.addSuccess(S.Uint8Array))
 	.add(
 		HttpApiEndpoint.get(HANDLERS_ROUTES.IMAGES.GET_RANDOM_IMAGES)`/images/random`
 			.setUrlParams(RandomImagesQuery)

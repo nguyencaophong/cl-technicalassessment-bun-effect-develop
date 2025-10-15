@@ -2,7 +2,15 @@ import { Effect as E } from "effect";
 import type { Breed } from "../schema/breed";
 import type { Image } from "../schema/breed";
 import { MongoDBService } from "../infrastructure/mongodb";
-import { BATCH_SIZE, DEFAULT_LIMIT, DEFAULT_PAGE, ERROR_MESSAGES, calculateTotalPages, chunkArray } from "../common";
+import {
+	AppError,
+	BATCH_SIZE,
+	DEFAULT_LIMIT,
+	DEFAULT_PAGE,
+	ERROR_MESSAGES,
+	calculateTotalPages,
+	chunkArray,
+} from "../common";
 
 // Breed filters interface
 export interface BreedFilters {
@@ -22,10 +30,10 @@ export class BreedRepo extends E.Service<BreedRepo>()("BreedRepo", {
 		const getAllBreeds = (page = DEFAULT_PAGE, limit = DEFAULT_LIMIT, filters: BreedFilters = {}) =>
 			E.gen(function* () {
 				if (page < 1) {
-					return yield* E.fail("Page must be greater than 0");
+					return yield* E.fail(AppError.badRequest("Page must be greater than 0"));
 				}
 				if (limit < 1 || limit > 100) {
-					return yield* E.fail("Limit must be between 1 and 100");
+					return yield* E.fail(AppError.badRequest("Limit must be between 1 and 100"));
 				}
 
 				// Build MongoDB query for filtering
@@ -54,7 +62,7 @@ export class BreedRepo extends E.Service<BreedRepo>()("BreedRepo", {
 				const totalPages = calculateTotalPages(total, limit);
 
 				if (total > 0 && page > totalPages) {
-					return yield* E.fail(`Page ${page} exceeds total pages ${totalPages}`);
+					return yield* E.fail(AppError.badRequest(`Page ${page} exceeds total pages ${totalPages}`));
 				}
 
 				console.log(query, sortOptions);
@@ -80,7 +88,7 @@ export class BreedRepo extends E.Service<BreedRepo>()("BreedRepo", {
 				const doc = yield* E.promise(() => collection.findOne({ id }));
 
 				if (!doc) {
-					return yield* E.fail(ERROR_MESSAGES.BREED_NOT_FOUND(id));
+					return yield* E.fail(AppError.notFound(ERROR_MESSAGES.BREED_NOT_FOUND(id)));
 				}
 
 				const { _id, ...breed } = doc;
@@ -118,7 +126,7 @@ export class BreedRepo extends E.Service<BreedRepo>()("BreedRepo", {
 				);
 
 				if (!result) {
-					return yield* E.fail(ERROR_MESSAGES.BREED_NOT_FOUND(breedId));
+					return yield* E.fail(AppError.notFound(ERROR_MESSAGES.BREED_NOT_FOUND(breedId)));
 				}
 				return imageData;
 			});
@@ -134,7 +142,7 @@ export class BreedRepo extends E.Service<BreedRepo>()("BreedRepo", {
 				const result = yield* E.promise(() => collection.updateOne({ id: breedId }, { $set: { image: null } }));
 
 				if (result.matchedCount === 0) {
-					return yield* E.fail(ERROR_MESSAGES.BREED_NOT_FOUND(breedId));
+					return yield* E.fail(AppError.notFound(ERROR_MESSAGES.BREED_NOT_FOUND(breedId)));
 				}
 			});
 

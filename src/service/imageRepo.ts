@@ -1,6 +1,6 @@
 import { Effect as E } from "effect";
 import * as FileStorage from "../infrastructure/fileStorage";
-import { ERROR_MESSAGES } from "../common";
+import { AppError, ERROR_MESSAGES } from "../common";
 
 export class ImageRepo extends E.Service<ImageRepo>()("ImageRepo", {
 	effect: E.sync(() => {
@@ -19,7 +19,7 @@ export class ImageRepo extends E.Service<ImageRepo>()("ImageRepo", {
 		const getImage = (filename: string) =>
 			E.gen(function* () {
 				if (!FileStorage.fileExists(filename)) {
-					return yield* E.fail(ERROR_MESSAGES.IMAGE_NOT_FOUND);
+					return yield* E.fail(AppError.notFound(ERROR_MESSAGES.IMAGE_NOT_FOUND));
 				}
 				return yield* E.promise(() => FileStorage.readFileBuffer(filename));
 			});

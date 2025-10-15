@@ -14,7 +14,6 @@ import { MongoDBServiceLive } from "./infrastructure/mongodb";
 //
 // This is to ensure that all layers are provided in the right order
 // and that all layers are provided
-
 const l0Layer = Layer.mergeAll(MongoDBServiceLive);
 
 const l1Layer = Layer.mergeAll(BreedRepo.Default, DogApiClient.Default, ImageRepo.Default);
